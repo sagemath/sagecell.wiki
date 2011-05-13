@@ -1,1 +1,1 @@
-Welcome to the simple-python-db-compute wiki!
+[[Extension messages]] - IPython messages allow an "extension" msg_type for passing user-defined messages.  This page lists the formats for our extension messages.
