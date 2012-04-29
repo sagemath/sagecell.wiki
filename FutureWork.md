@@ -3,3 +3,6 @@ Here are a few things to keep our eyes on:
 Secure ZMQ:
 * Salt: https://github.com/thatch45/salt The ZMQ secure pub/sub spec is based on it too: http://www.zeromq.org/topics:pubsub-security.  
 * tcpcrypt:  http://groups.google.com/group/sage-devel/browse_thread/thread/4e64f206fe980ebd
+
+Interacts:
+* using jsxgraph?  See gh-197, http://jsxgraph.uni-bayreuth.de/wiki/index.php/Circles_on_circles, http://sage.cs.drake.edu/home/pub/81/, and http://sage.cs.drake.edu/home/pub/79/
