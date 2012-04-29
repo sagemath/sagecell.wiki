@@ -10,3 +10,6 @@ Interacts:
 
 Communication:
 * socket.io is a javascript library that allows for a variety of smarter communication that simple polling. See also https://groups.google.com/forum/#!topic/sage-notebook/JbJSULEX3hA
+
+Files:
+* We could have drag-and-drop uploading: http://blueimp.github.com/jQuery-File-Upload/
