@@ -1,6 +1,6 @@
 Going forward, here are some areas that we need to explore:
 
-1. Implement stats or analytics of some type.  Google analytics seems like it won't work very well in the embedding scenario.  We can use pyzmq to add a zmq logger (so we get asynchronous logging).  Getting nice graphs and things from this is something else.
+1. Implement stats or analytics of some type.  Google analytics seems like it won't work very well in the embedding scenario.  We can use pyzmq to add a [zmq logger](http://zeromq.github.com/pyzmq/logging.html) (so we get asynchronous logging).  Getting nice graphs and things from this is something else.
 
 2. Extensive load-testing.  We don't seem to be able to handle huge load yet.  We're still rebooting 4-5 times a day because of 30-second timeout errors (with one server)
 
