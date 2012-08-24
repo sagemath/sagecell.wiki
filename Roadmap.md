@@ -10,4 +10,4 @@ Going forward, here are some areas that we need to explore:
 
 5. (Lower priority: ) Move interact improvements back to sage notebook
 
-6. Experiment with getter interacts using the global dict that notifies of variable changes.
+6. Experiment with better interacts using the global dict that notifies of variable changes.
