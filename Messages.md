@@ -135,7 +135,7 @@ If one or more files were created as a result of the code execution, the `new_fi
 
 # A full example
 
-This is a very rough example of version 2 protocol:
+This is a very rough example of version 2 protocol. Ira's description and full example above are likely much more complete and correct.
 
 POST or GET request aleph.sagemath.org/kernel, with a custom HTTP header of
 
@@ -159,3 +159,5 @@ You'll get a kernel dead message on the iopub channel when the cell times out.  
 I put up a short client illustrating this at https://github.com/sagemath/sagecell/blob/master/contrib/sagecell-client/sagecell-client.py (requires the python websocket-client package to be installed).
 
 Also, we changed interact messages to be more standard IPython messages.  They are no longer "interact_prepare" messages, but instead come as "display_data" messages with a mime type of "application/sage-interact". 
+
+Also, here is an example of the "/service" handler: http://jsfiddle.net/2rJ5t/1/
