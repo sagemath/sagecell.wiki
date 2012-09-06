@@ -132,3 +132,30 @@ After a kernel finishes a code execution, it sends an `execute_reply` message wi
 ```
 
 If one or more files were created as a result of the code execution, the `new_file` list will contain those filenames. These files can be accessed at the URL `/kernel/[kernel ID]/files/[filename]`. The client should provide the user with links to these files.
+
+# A full example
+
+This is a very rough example of version 2 protocol:
+
+POST or GET request aleph.sagemath.org/kernel, with a custom HTTP header of
+
+Accept: application/json
+
+That will return a JSON dictionary that looks like this:
+
+{"kernel_id": "ce20fada-f757-45e5-92fa-05e952dd9c87", "ws_url": "ws://aleph.sagemath.org/"}
+
+Then open up websocket channels to the two URLs:
+
+shell channel: <ws_url>/kernel/<kernel_id>/shell
+iopub channel: <ws_url>/kernel/<kernel_id>/iopub
+
+Then send an execute_request message on the shell channel, following the ipython format [1].
+
+Then listen on the iopub channel for messages until you get a kernel status idle message, and also listen on the shell channel until you get an execute_reply message.
+
+You'll get a kernel dead message on the iopub channel when the cell times out.  If you don't have interacts, it will time out pretty much immediately.  If you do have interacts, then the timeout is something 30 or 60 seconds between execute_requests.
+
+I put up a short client illustrating this at https://github.com/sagemath/sagecell/blob/master/contrib/sagecell-client/sagecell-client.py (requires the python websocket-client package to be installed).
+
+Also, we changed interact messages to be more standard IPython messages.  They are no longer "interact_prepare" messages, but instead come as "display_data" messages with a mime type of "application/sage-interact". 
