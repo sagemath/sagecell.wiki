@@ -104,20 +104,27 @@ I'm not an expert on Traits, but the system basically uses the class scope to re
 
 ### Class scope
 
-It seems that a class scope really is an ideal way to have both chunks of unevaluated code and a small namespace of interactive variables.  I could see something like:
+It seems that a class scope really is an ideal way to have both chunks of code and a small namespace of interactive variables.  I could see something like:
 ```python
 var('t')
 @interact
 class f(object):
     x,y=(1,2)
+    _ui_=[self.left_panel, self.right_panel]
     def right_panel(self):
         plot(self.x*sin(self.y*t), (t,-3,3))
-        slider(self.x)
+        slider('self.x')
     def left_panel(self):
-        interactive_point((self.x, self.y)) # a small div that picks 2d coordinates
+        interactive_point(('self.x', 'self.y')) # a small div that picks 2d coordinates
 f()
 ```
-which could create a div with two panels.  `f` registers a callback function for updating its variables via javascript.  The slider and interactive_point functions also create client-side javascript handlers that will send such an update message back to the object.  Any time a slider or 2d point was moved, a message is sent back to update the object variables.  The class decorator also analyzes each method and determines which methods depend on which variables, and reruns the appropriate methods when the variables are updated and sends the outputs to the appropriate output regions in the front end.
+This would
+* when the class object `f` is created, analyze each method to see which class attributes it accesses (i.e., if an attribute is updated, which methods need to be rerun?)
+* register a server-side callback for messages about updating the class variables
+* analyze the `_ui_` attribute to create two side-by-side divs and send the outputs of `f.right_panel()` and `f.left_panel()` to the appropriate div
+* inside of the panels, the `slider` and `interactive_point` objects create javascript controls that will send back update messages for the appropriate variables
+
+When a control is changed, the appropriate update message is sent back to the object on the server.  The server then reruns the methods that depend on the updated attributes.
 
 In fact, the current `@interact` can be reimplemented as such a class, so that 
 ```python
@@ -138,3 +145,5 @@ class g(object):
         print self.a*self.b
 g()
 ```
+
+A disadvantage of this method is that the output still must be completely regenerated.  There should at least be some shortcuts so that plots don't have to be completely regenerated, but just differences can be sent.
