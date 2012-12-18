@@ -61,12 +61,13 @@ g.show()
 ```
 and the cell would be reevaluated whenever an interactive variable inside of it changed (we could get at this via inspecting the code with an AST transformer, then setting some flag if we found an interactive object).
 
-### What not to do
-Note that guessing when something should be udpated, like `plot(interactive.c*x^2, (x,-3,3))`, is tricky.  You could do an AST transformation on any expression with an interactive variable, like `plot(interactive.c*x^2, (x,-3,3))`, to transform it to something like `lambda c: plot(c*x^2, (x,-3,3))`, and then call the function every time `c` is updated.  But what if you actually had multiple expressions that depended on `c`, like:
-```python
-g=plot(interactive.c*x^2, (x,-3,3))
-g+=plot(sin(x), (x,-3,3))
-g.show()
-```
-Or worse, suppose the first line was `g+=plot(interactive...)`.  Rerunning the line causes too many side effects.
+### AST transform
+You could even *always* do an AST transform looking for interactive variables, rather than just when the cell magic is specified.  The convention would be that a cell is rerun anytime an interactive variable is updated.
 
+You'd have to be careful to be aware of side effects.  For example, if you had 
+```python
+l.append(interactive.c)
+```
+You'd also have to be aware that cells that used results of interactive computations without themselves being interactive wouldn't be updated, unless of course you used interactive.* in the affected cell.
+
+Having an always-on AST transformer provides nice convenience for interactive objects, but could mess up things if you want something that has a more restricted scope, like the `@interact` function scoping above.
