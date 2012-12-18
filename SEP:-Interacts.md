@@ -24,13 +24,18 @@ Make an `interactive` object that has a custom attribute accessor so that `inter
 c=1
 Slider(interactive.c)
 ```
+
+### Strings
+
 If you have an expression which depends on `c`, or a list of expressions that should be updated when `c` is changed, you could do something like
 ```python
 interactive('plot(c*x, (x,-3,3))')
 ```
 (internally, this would be compiled to an AST and tagged with the variables used so that anytime a variable was updated, the expression was reevaluated)
 
-or you could use an explicit function to encapsulate an update block, reminiscent of the current interact system:
+### Functions
+
+You could use an explicit function to encapsulate an update block, reminiscent of the current interact system:
 ```python
 @depends('c')
 def _(c):
@@ -44,6 +49,17 @@ or even just
 def _(c=interactive.c):
     ...
 ```
+
+### Cell magics
+
+You could also use a cell magic:
+```
+%%interact
+g=plot(interactive.c*x^2, (x,-3,3))
+g+=plot(sin(x), (x,-3,3))
+g.show()
+```
+and the cell would be reevaluated whenever an interactive variable inside of it changed (we could get at this via inspecting the code with an AST transformer, then setting some flag if we found an interactive object).
 
 ### What not to do
 Note that guessing when something should be udpated, like `plot(interactive.c*x^2, (x,-3,3))`, is tricky.  You could do an AST transformation on any expression with an interactive variable, like `plot(interactive.c*x^2, (x,-3,3))`, to transform it to something like `lambda c: plot(c*x^2, (x,-3,3))`, and then call the function every time `c` is updated.  But what if you actually had multiple expressions that depended on `c`, like:
