@@ -74,9 +74,26 @@ Having an always-on AST transformer provides nice convenience for interactive ob
 
 # Overall thoughts
 
-It seems that having a cell magic, a function that takes in a code string, and a function decorator might be the way to go: 
+## Global scope
+It seems that having a function that takes a code string (and a corresponding cell magic) might be the way to go: 
 
 * the `interactive("code")` function reruns the code string if any variable in it is changed.  Arguments can restrict which variables we look at, how often it can be rerun, etc.
 * the `%%interact` cell magic just wraps the cell in `interactive()`, passing magic arguments to the interactive function
+* the function and magic could take a special namespace name instead of using the global namespace.
+
+## Smaller scope
+
+Sometimes we want to restrict the namespace; we don't want to pollute the global namespace with our interactive variables.  We have three scoping mechanisms within python: module, class, and function.  Additionally, we could explicitly use a dictionary for a namespace (i.e., set this when execing the string of code).
+
+### Sage interacts
+The current Sage interacts provide a nice way to have limited scope.  With Sage interacts, 
+```python
+@interact
+def f(n=(0,1)):
+    print n
+```
+defines some controls for manipulating `n`, and every time `n` is updated by changing the control, the function is rerun with the new `n` value.  A disadvantage of this approach is that there is a definite input and definite output region---it's not easy to mix the two (to have an interactive graph, for example).
+
+That's where decorated functions come in---parameters to the function I think 
 * the function decorator is a way to narrow the scope to even less than a cell.  A decorated function is rerun if any global variable it references in the body is changed (note that the function isn't redefined, it's just rerun).
 * We could even make a class decorator that runs a special `__update__` function when a global variable it references is changed
