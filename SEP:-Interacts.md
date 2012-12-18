@@ -40,3 +40,9 @@ def _(c):
     g+=plot(sin(x), (x,-3,3))
     g.show()
 ```
+or even just
+```python
+@interact
+def _(c=interactive.c):
+    ...
+```
