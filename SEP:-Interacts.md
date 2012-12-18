@@ -85,6 +85,10 @@ It seems that having a function that takes a code string (and a corresponding ce
 
 Sometimes we want to restrict the namespace; we don't want to pollute the global namespace with our interactive variables.  We have three scoping mechanisms within python: module, class, and function.  Additionally, we could explicitly use a dictionary for a namespace (i.e., set this when execing the string of code).
 
+### Exec dictionaries
+
+We could explicitly specify a dictionary (with event hooks, like above) to use for the globals/locals when doing `interactive()`.
+
 ### Sage interacts
 The current Sage interacts provide a nice way to have limited scope.  With Sage interacts, 
 ```python
@@ -94,6 +98,6 @@ def f(n=(0,1)):
 ```
 defines some controls for manipulating `n`, and every time `n` is updated by changing the control, the function is rerun with the new `n` value.  A disadvantage of this approach is that there is a definite input and definite output region---it's not easy to mix the two (to have an interactive graph, for example).
 
-That's where decorated functions come in---parameters to the function I think 
-* the function decorator is a way to narrow the scope to even less than a cell.  A decorated function is rerun if any global variable it references in the body is changed (note that the function isn't redefined, it's just rerun).
-* We could even make a class decorator that runs a special `__update__` function when a global variable it references is changed
+### Traits
+
+I'm not an expert on Traits, but the system basically uses the class scope to restrict dynamic variables and the class special functions to create an event system for changes in class variables.
