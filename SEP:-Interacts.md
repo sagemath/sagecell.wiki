@@ -118,3 +118,23 @@ class f(object):
 f()
 ```
 which could create a div with two panels.  `f` registers a callback function for updating its variables via javascript.  The slider and interactive_point functions also create client-side javascript handlers that will send such an update message back to the object.  Any time a slider or 2d point was moved, a message is sent back to update the object variables.  The class decorator also analyzes each method and determines which methods depend on which variables, and reruns the appropriate methods when the variables are updated and sends the outputs to the appropriate output regions in the front end.
+
+In fact, the current `@interact` can be reimplemented as such a class, so that 
+```python
+@interact
+def f(a=(0,1), b=x^2*y):
+    print a*b
+```
+gets transformed to something like
+```python
+@interact
+class g(object):
+    a=0
+    b=x^2*y
+    def controls(self):
+        slider(self.a, (0,1))
+        expressionbox(self.b,x^2*y)
+    def output(self):
+        print self.a*self.b
+g()
+```
