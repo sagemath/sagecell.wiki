@@ -106,11 +106,12 @@ I'm not an expert on Traits, but the system basically uses the class scope to re
 
 It seems that a class scope really is an ideal way to have both chunks of unevaluated code and a small namespace of interactive variables.  I could see something like:
 ```python
+var('t')
 @interact
 class f(object):
     x,y=(1,2)
     def right_panel(self):
-        plot(self.x*sin(self.y*x), (x,-3,3))
+        plot(self.x*sin(self.y*t), (t,-3,3))
         slider(self.x)
     def left_panel(self):
         interactive_point((self.x, self.y)) # a small div that picks 2d coordinates
