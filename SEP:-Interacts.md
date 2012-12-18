@@ -12,27 +12,25 @@ Using something like https://gist.github.com/4326157 as the globals dictionary, 
 ## A control directly representing a variable
 
 ```python
-x=1
-Slider('x')
+c=1
+Slider('c')
 ```
-produces a slider that represents the value of x.  The slider's javascript view registers to receive updates about the variable x.  The Slider representation also registers on the python side for a message to be sent when x is updated.
+produces a slider that represents the value of `c`.  The slider's javascript view registers to receive updates about the variable `c`.  The Slider representation also registers on the python side for a message to be sent when `c` is updated.
 
 ## An expression involving an interactive variable
 
 Make an `interactive` object that has a custom attribute accessor so that `interactive.c` will register to get notifications for updates to the global variable `c`.  Then the above example could be done as:
 ```python
-x=1
-Slider(interactive.x)
+c=1
+Slider(interactive.c)
 ```
-This gets a little tricky since sometimes you want `interactive.c` to be the actual value of `c`, as in `plot(interactive.c*x^2, (x,-3,3))`.  You could do an AST transformation on any expression with an interactive variable, like `plot(interactive.c*x^2, (x,-3,3))`, to transform it to something like `lambda c: plot(c*x^2, (x,-3,3))`, and then call the function every time `c` is updated.  But what if you actually had multiple expressions that depended on `c`, like:
+If you have an expression which depends on `c`, or a list of expressions that should be updated when `c` is changed, you could do something like
 ```python
-g=plot(interactive.c*x^2, (x,-3,3))
-g+=plot(sin(x), (x,-3,3))
-g.show()
+interactive('plot(c*x, (x,-3,3))')
 ```
-Or worse, suppose the first line was `g+=plot(interactive...)`.  Rerunning the line causes too many side effects.
+(internally, this would be compiled to an AST and tagged with the variables used so that anytime a variable was updated, the expression was reevaluated)
 
-So maybe instead of trying to guess which code you want to rerun, you should force the user to specify blocks of code that should be run when the variable is updated.  One way to do this is to go back to functions, reminiscent of the current interact system:
+or you could use an explicit function to encapsulate an update block, reminiscent of the current interact system:
 ```python
 @depends('c')
 def _(c):
@@ -46,3 +44,13 @@ or even just
 def _(c=interactive.c):
     ...
 ```
+
+### What not to do
+Note that guessing when something should be udpated, like `plot(interactive.c*x^2, (x,-3,3))`, is tricky.  You could do an AST transformation on any expression with an interactive variable, like `plot(interactive.c*x^2, (x,-3,3))`, to transform it to something like `lambda c: plot(c*x^2, (x,-3,3))`, and then call the function every time `c` is updated.  But what if you actually had multiple expressions that depended on `c`, like:
+```python
+g=plot(interactive.c*x^2, (x,-3,3))
+g+=plot(sin(x), (x,-3,3))
+g.show()
+```
+Or worse, suppose the first line was `g+=plot(interactive...)`.  Rerunning the line causes too many side effects.
+
