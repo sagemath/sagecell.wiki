@@ -101,3 +101,19 @@ defines some controls for manipulating `n`, and every time `n` is updated by cha
 ### Traits
 
 I'm not an expert on Traits, but the system basically uses the class scope to restrict dynamic variables and the class special functions to create an event system for changes in class variables.
+
+### Class scope
+
+It seems that a class scope really is an ideal way to have both chunks of unevaluated code and a small namespace of interactive variables.  I could see something like:
+```python
+@interact
+class f(object):
+    x,y=(1,2)
+    def right_panel(self):
+        plot(self.x*sin(self.y*x), (x,-3,3))
+        slider(self.x)
+    def left_panel(self):
+        interactive_point((self.x, self.y)) # a small div that picks 2d coordinates
+f()
+```
+which could create a div with two panels.  `f` registers a callback function for updating its variables via javascript.  The slider and interactive_point functions also create client-side javascript handlers that will send such an update message back to the object.  Any time a slider or 2d point was moved, a message is sent back to update the object variables.  The class decorator also analyzes each method and determines which methods depend on which variables, and reruns the appropriate methods when the variables are updated and sends the outputs to the appropriate output regions in the front end.
