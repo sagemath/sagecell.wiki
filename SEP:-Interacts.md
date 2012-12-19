@@ -1,4 +1,56 @@
-# Basic implementation
+# Draft
+
+This is being edited a lot right now.
+
+# Class scope
+
+Classes provide a great way to have both a small self-contained namespace and chunks of code.   We can provide a class decorator to set up the event messaging.
+```python
+var('t')
+@interact
+class F(object):
+    x,y=(1,2)
+    def right_panel(self):
+        plot(self.x*sin(self.y*t), (t,-3,3))
+        slider('self.x')
+    def left_panel(self):
+        interactive_point(('self.x', 'self.y')) # a small div that picks 2d coordinates
+f=F()
+table([[f.right_panel, f.left_panel]])
+```
+* an event trigger system is set up so that any attempt to set the attribute will call a list of registered callbacks
+* Each method is analyzed to see which class attributes it accesses; the method is added as a callback on the attribute's callbacks
+* a server-side IPython message callback is registered for update messages for the class attributes
+* inside of the methods, the `slider` and `interactive_point` objects create javascript controls that will send back update messages for the appropriate variables
+
+When a control (like the slider) is changed, an appropriate update message is sent back to the server, and then appropriate callbacks are called on the server.
+
+TODO: somehow the callbacks on the server need to know how to tell the client where to put their output and updated controls
+
+
+In fact, the current `@interact` can be reimplemented as such a class, so that 
+```python
+@interact
+def f(a=(0,1), b=x^2*y):
+    print a*b
+```
+gets transformed to something like
+```python
+@interact
+class g(object):
+    a=0
+    b=x^2*y
+    def controls(self):
+        slider(self.a, (0,1))
+        expressionbox(self.b,x^2*y)
+    def output(self):
+        print self.a*self.b
+g()
+```
+
+A disadvantage of this method is that the output still must be completely regenerated.  There should at least be some shortcuts so that plots don't have to be completely regenerated, but just differences can be sent.
+
+# Global scope
 
 Using something like https://gist.github.com/4326157 as the globals dictionary, it is possible to receive notifications any time a global variable is assigned, accessed, or deleted.  When a variable is declared as `interactive`, add it to the list of watched variables.  Keep track of things that depend on the variable, and when a message comes through that it has been updated, then update the things depending on the variable.
 
@@ -7,7 +59,7 @@ Using something like https://gist.github.com/4326157 as the globals dictionary, 
 * We cannot tell if a mutable value is changed, only if a new value is assigned to a variable name.  For example, we can tell if `x=[1,2,3]` is done, but we can't tell when `x[2]=100` is done.
 * Because the `locals()` dict is not live, in the sense that changing a local variable will not trigger a dictionary access, this logic doesn't work on local variables.  In Python 2.x, you can add an `exec ""` to the beginning of a function to force locals to go through the dictionary, but that won't work in Python 3.x.  See http://stackoverflow.com/questions/8028708/dynamically-set-local-variable-in-python, for example.
 
-# Example syntax
+## Example syntax
 
 ## A control directly representing a variable
 
@@ -103,47 +155,3 @@ defines some controls for manipulating `n`, and every time `n` is updated by cha
 I'm not an expert on Traits, but the system basically uses the class scope to restrict dynamic variables and the class special functions to create an event system for changes in class variables.
 
 ### Class scope
-
-It seems that a class scope really is an ideal way to have both chunks of code and a small namespace of interactive variables.  I could see something like:
-```python
-var('t')
-@interact
-class f(object):
-    x,y=(1,2)
-    _ui_=[self.left_panel, self.right_panel]
-    def right_panel(self):
-        plot(self.x*sin(self.y*t), (t,-3,3))
-        slider('self.x')
-    def left_panel(self):
-        interactive_point(('self.x', 'self.y')) # a small div that picks 2d coordinates
-f()
-```
-This would
-* when the class object `f` is created, analyze each method to see which class attributes it accesses (i.e., if an attribute is updated, which methods need to be rerun?)
-* register a server-side callback for messages about updating the class variables
-* analyze the `_ui_` attribute to create two side-by-side divs and send the outputs of `f.right_panel()` and `f.left_panel()` to the appropriate div
-* inside of the panels, the `slider` and `interactive_point` objects create javascript controls that will send back update messages for the appropriate variables
-
-When a control is changed, the appropriate update message is sent back to the object on the server.  The server then reruns the methods that depend on the updated attributes.
-
-In fact, the current `@interact` can be reimplemented as such a class, so that 
-```python
-@interact
-def f(a=(0,1), b=x^2*y):
-    print a*b
-```
-gets transformed to something like
-```python
-@interact
-class g(object):
-    a=0
-    b=x^2*y
-    def controls(self):
-        slider(self.a, (0,1))
-        expressionbox(self.b,x^2*y)
-    def output(self):
-        print self.a*self.b
-g()
-```
-
-A disadvantage of this method is that the output still must be completely regenerated.  There should at least be some shortcuts so that plots don't have to be completely regenerated, but just differences can be sent.
