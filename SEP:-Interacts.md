@@ -35,16 +35,18 @@ table([[f.right_panel, f.left_panel]])
 * when F is instantiated (this may require a metaclass instead of a class decorator?)
    - generate a unique object id, register with the server for interactive messages going to that object id
 * when a method of `f` is called:
-  - an output id is generated and set up as the default output div for all output for the function invocation.  The output id and the dependent variables are sent to the frontend in a message.
+  - an output id is generated
   - an update function is registered (actually the same function), with the output id as a key
-  - the method is called inside a context that will clean up the default output div after the method ends
+  - a context is set up to send a message to the frontend with the new output area id and also the list of dependent variable (encoded as `(instance id, attribute name)`), then send an output end message afterwards.  The method is called inside of this context.
 * when a dynamic attribute of the class is updated:
-  - send the frontend a variable-changed message (the frontend will then request any output updates it needs)   
+  - send the frontend a variable-changed message with the variable id.  This might be in response to a message the frontend already sent about changing the variable
+
+On the frontend:
+* when a variable-changed message is received that was not instigated by a control on the frontend
+   - look up the outputs that depend on the variable ids and request updates for those outputs
 * when a control on the frontend is changed
-   - send a message back to the server with the appropriate object id and variable name(s) that are updated (we do this to broadcast to other views of the worksheet)
-   - the class instance receives the message, updates the variable, and sends out an update message
+   - send a message back to the server with the variable ids and new values, ignoring any response variable-change messages (we already know the variables were changed)
    - request updates for any output region that was affected
-   - TODO: how do you ignore variable update messages that you already know about since you sent them?
 
 In fact, the current `@interact` can be reimplemented as such a class, so that 
 ```python
@@ -55,7 +57,7 @@ def f(a=(0,1), b=x^2*y):
 gets transformed to something like
 ```python
 @interact('a,b')
-class g(object):
+class G(object):
     a=0
     b=x^2*y
     def controls(self):
@@ -63,7 +65,8 @@ class g(object):
         expressionbox(self.interactive.b,x^2*y)
     def output(self):
         print self.a*self.b
-g()
+g=G()
+table([[g.controls],[g.output]])
 ```
 
 # Global scope
