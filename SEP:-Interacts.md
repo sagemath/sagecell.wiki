@@ -2,16 +2,7 @@
 
 This is being edited a lot right now.
 
-
-## Principles of design
-
-* Updates should be done via a pull model rather than a push model.  In other words, an update is only done if the user/client requests it.
-  - the front end should know what variables each output area depends on
-  - the front end only needs to request updates for output regions that are in view
-  - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
-  - if a client goes down or something, no big deal---they just won't request updates
-
-# Classes
+# Interact Classes
 
 Classes provide a great way to have both a small self-contained namespace and chunks of code.  A class decorator sets up the necessary infrastructure to make the variables interactive.
 ```python
@@ -68,10 +59,22 @@ class G(object):
 g=G()
 table([[g.controls],[g.output]])
 ```
+# Stop reading
+
+Okay, you can stop reading.  Below is basically a scratchpad for other ideas.
+
+## Principles of design
+
+* Updates should be done via a pull model rather than a push model.  In other words, an update is only done if the user/client requests it.
+  - the front end should know what variables each output area depends on
+  - the front end only needs to request updates for output regions that are in view
+  - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
+  - if a client goes down or something, no big deal---they just won't request updates
+
 
 # Global scope
 
-Using something like https://gist.github.com/4326157 as the globals dictionary, it is possible to receive notifications any time a global variable is assigned, accessed, or deleted.  When a variable is declared as `interactive`, add it to the list of watched variables.  Keep track of things that depend on the variable, and when a message comes through that it has been updated, then update the things depending on the variable.
+Using something like https://gist.github.com/4326157 as the globals dictionary, it is possible to send notifications any time a global variable is assigned, accessed, or deleted.  When a variable is declared as `interactive`, add it to the list of watched variables.  Keep track of things that depend on the variable, and when a message comes through that it has been updated, then update the things depending on the variable.
 
 ## Issues
 
