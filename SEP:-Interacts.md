@@ -2,7 +2,17 @@
 
 This is being edited a lot right now.
 
-# Class scope
+
+## Principles of design
+
+* Updates should be done via a pull model rather than a push model.  In other words, an update is only done if the user/client requests it.
+  - the front end should know what variables each output area depends on
+  - the front end only needs to request updates for output regions that are in view
+  - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
+  - if a client goes down or something, no big deal---they just won't request updates
+* 
+
+# Classes
 
 Classes provide a great way to have both a small self-contained namespace and chunks of code.   We can provide a class decorator to set up the event messaging.
 ```python
@@ -18,6 +28,17 @@ class F(object):
 f=F()
 table([[f.right_panel, f.left_panel]])
 ```
+* the class decorator:
+   - analyzes each function to determine which attributes (or maybe just dynamic attributes) it references (we could also have a method decorator to explicitly indicate dependencies).  These attribute names are stored as a set as an attribute of the method.
+   - sets up an event system so that 
+
+* when a method of `f` is called:
+  - an output id is generated and set up as the default output div for all output.  The dependent variables are sent along with the output id.
+  - an update function is registered (actually the same function), with the output id as a key
+  - the method is called
+
+* 
+
 * an event trigger system is set up so that any attempt to set the attribute will call a list of registered callbacks
 * Each method is analyzed to see which class attributes it accesses; the method is added as a callback on the attribute's callbacks
 * a server-side IPython message callback is registered for update messages for the class attributes
