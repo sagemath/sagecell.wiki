@@ -168,5 +168,3 @@ defines some controls for manipulating `n`, and every time `n` is updated by cha
 ### Traits
 
 I'm not an expert on Traits, but the system basically uses the class scope to restrict dynamic variables and the class special functions to create an event system for changes in class variables.
-
-### Class scope
