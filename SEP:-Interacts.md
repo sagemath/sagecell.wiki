@@ -38,9 +38,12 @@ table([[f.right_panel, f.left_panel]])
   - an update function is registered (actually the same function), with the output id as a key
   - the method is called inside a context that will clean up the default output div after the method ends
 * when a dynamic attribute of the class is updated:
-  - send the frontend a variable-changed message (the frontend will then request any output updates it needs)
+  - send the frontend a variable-changed message (the frontend will then request any output updates it needs)   
 * when a control on the frontend is changed
-   - send a message back to the server with the appropriate object id and variable name(s) that are updated
+   - send a message back to the server with the appropriate object id and variable name(s) that are updated (we do this to broadcast to other views of the worksheet)
+   - the class instance receives the message, updates the variable, and sends out an update message
+   - request updates for any output region that was affected
+   - TODO: how do you ignore variable update messages that you already know about since you sent them?
 
 In fact, the current `@interact` can be reimplemented as such a class, so that 
 ```python
