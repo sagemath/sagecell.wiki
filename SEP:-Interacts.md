@@ -13,35 +13,34 @@ This is being edited a lot right now.
 
 # Classes
 
-Classes provide a great way to have both a small self-contained namespace and chunks of code.   We can provide a class decorator to set up the event messaging.
+Classes provide a great way to have both a small self-contained namespace and chunks of code.  A class decorator sets up the necessary infrastructure to make the variables interactive.
 ```python
 var('t')
-@interact
+@interact('x,y')
 class F(object):
     x,y=(1,2)
     def right_panel(self):
         plot(self.x*sin(self.y*t), (t,-3,3))
         slider('self.x')
+    @depends('x,y')
     def left_panel(self):
         interactive_point(('self.x', 'self.y')) # a small div that picks 2d coordinates
 f=F()
 table([[f.right_panel, f.left_panel]])
 ```
 * the class decorator:
-   - analyzes each function to determine which attributes (or maybe just dynamic attributes) it references (we could also have a method decorator to explicitly indicate dependencies).  These attribute names are stored as a set as an attribute of the method.
-   - sets up an event system so that 
-
+   - analyzes each function to determine which attributes (or maybe just dynamic attributes) it references (we could also have a method decorator to explicitly indicate dependencies).  These attribute names are stored as a set in an attribute of the method.
+   - sets up the following behaviors for methods and interactive variables
+* when F is instantiated
+   - generate a unique object id, register with the server for interactive messages going to that object id
 * when a method of `f` is called:
-  - an output id is generated and set up as the default output div for all output.  The dependent variables are sent along with the output id.
+  - an output id is generated and set up as the default output div for all output for the function invocation.  The output id and the dependent variables are sent to the frontend in a message.
   - an update function is registered (actually the same function), with the output id as a key
-  - the method is called
-
+  - the method is called inside a context that will clean up the default output div after the method ends
 * when a dynamic attribute of the class is updated:
   - send the frontend a variable-changed message (the frontend will then request any output updates it needs)
-
-* when a control is created and changed, a message back to the server says to update the value of the variable
-
-TODO: we need a way to uniquely refer to a class instance's variables.  Maybe just like functions, we can register a unique identifier key and the object and attribute name.
+* when a control on the frontend is changed
+   - send a message back to the server with the appropriate object id and variable name(s) that are updated
 
 In fact, the current `@interact` can be reimplemented as such a class, so that 
 ```python
