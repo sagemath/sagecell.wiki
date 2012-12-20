@@ -10,7 +10,6 @@ This is being edited a lot right now.
   - the front end only needs to request updates for output regions that are in view
   - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
   - if a client goes down or something, no big deal---they just won't request updates
-* 
 
 # Classes
 
@@ -37,17 +36,12 @@ table([[f.right_panel, f.left_panel]])
   - an update function is registered (actually the same function), with the output id as a key
   - the method is called
 
-* 
+* when a dynamic attribute of the class is updated:
+  - send the frontend a variable-changed message (the frontend will then request any output updates it needs)
 
-* an event trigger system is set up so that any attempt to set the attribute will call a list of registered callbacks
-* Each method is analyzed to see which class attributes it accesses; the method is added as a callback on the attribute's callbacks
-* a server-side IPython message callback is registered for update messages for the class attributes
-* inside of the methods, the `slider` and `interactive_point` objects create javascript controls that will send back update messages for the appropriate variables
+* when a control is created and changed, a message back to the server says to update the value of the variable
 
-When a control (like the slider) is changed, an appropriate update message is sent back to the server, and then appropriate callbacks are called on the server.
-
-TODO: somehow the callbacks on the server need to know how to tell the client where to put their output and updated controls
-
+TODO: we need a way to uniquely refer to a class instance's variables.  Maybe just like functions, we can register a unique identifier key and the object and attribute name.
 
 In fact, the current `@interact` can be reimplemented as such a class, so that 
 ```python
@@ -68,8 +62,6 @@ class g(object):
         print self.a*self.b
 g()
 ```
-
-A disadvantage of this method is that the output still must be completely regenerated.  There should at least be some shortcuts so that plots don't have to be completely regenerated, but just differences can be sent.
 
 # Global scope
 
