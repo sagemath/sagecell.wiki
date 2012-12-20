@@ -22,9 +22,8 @@ table([[f.right_panel, f.left_panel]])
 * the class decorator:
    - analyzes each function to determine which attributes (or maybe just dynamic attributes) it references (we could also have a method decorator to explicitly indicate dependencies).  These attribute names are stored as a set in an attribute of the method.
    - sets up an `interactive` attribute that can be used to retrieve specs for interactive variables (for controls that both display and can set the variables).  Basically, `self.interactive.x` returns the object id, the attribute name, and the current value.  This is so controls can send appropriate update messages, as well as use the value directly.
+   - adds a lazy attribute that calculates a unique object id, specific to the object instance
    - sets up the following behaviors for methods and interactive variables
-* when F is instantiated (this may require a metaclass instead of a class decorator?)
-   - generate a unique object id, register with the server for interactive messages going to that object id
 * when a method of `f` is called:
   - an output id is generated
   - an update function is registered (actually the same function), with the output id as a key
