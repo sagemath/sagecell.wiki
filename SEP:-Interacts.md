@@ -21,17 +21,18 @@ class F(object):
     x,y=(1,2)
     def right_panel(self):
         plot(self.x*sin(self.y*t), (t,-3,3))
-        slider('self.x')
+        slider(self.interactive.x)
     @depends('x,y')
     def left_panel(self):
-        interactive_point(('self.x', 'self.y')) # a small div that picks 2d coordinates
+        interactive_point((self.interactive.x, self.interactive.y)) # a small div that picks 2d coordinates
 f=F()
 table([[f.right_panel, f.left_panel]])
 ```
 * the class decorator:
    - analyzes each function to determine which attributes (or maybe just dynamic attributes) it references (we could also have a method decorator to explicitly indicate dependencies).  These attribute names are stored as a set in an attribute of the method.
+   - sets up an `interactive` attribute that can be used to retrieve specs for interactive variables (for controls that both display and can set the variables).  Basically, `self.interactive.x` returns the object id, the attribute name, and the current value.  This is so controls can send appropriate update messages, as well as use the value directly.
    - sets up the following behaviors for methods and interactive variables
-* when F is instantiated
+* when F is instantiated (this may require a metaclass instead of a class decorator?)
    - generate a unique object id, register with the server for interactive messages going to that object id
 * when a method of `f` is called:
   - an output id is generated and set up as the default output div for all output for the function invocation.  The output id and the dependent variables are sent to the frontend in a message.
@@ -53,13 +54,13 @@ def f(a=(0,1), b=x^2*y):
 ```
 gets transformed to something like
 ```python
-@interact
+@interact('a,b')
 class g(object):
     a=0
     b=x^2*y
     def controls(self):
-        slider(self.a, (0,1))
-        expressionbox(self.b,x^2*y)
+        slider(self.interactive.a, (0,1))
+        expressionbox(self.interactive.b,x^2*y)
     def output(self):
         print self.a*self.b
 g()
@@ -71,7 +72,7 @@ Using something like https://gist.github.com/4326157 as the globals dictionary, 
 
 ## Issues
 
-* We cannot tell if a mutable value is changed, only if a new value is assigned to a variable name.  For example, we can tell if `x=[1,2,3]` is done, but we can't tell when `x[2]=100` is done.
+* We cannot tell if a mutable value is changed, only if a new value is assigned to a variable name.  For example, we can tell if `x=[1,2,3]` is done, but we can't tell when `x[2]=100` is done.  If we insisted that `x` was our own subclass of list (for example, if we cast `x` to that upon update), then we could be notified of changes in elements of `x`.
 * Because the `locals()` dict is not live, in the sense that changing a local variable will not trigger a dictionary access, this logic doesn't work on local variables.  In Python 2.x, you can add an `exec ""` to the beginning of a function to force locals to go through the dictionary, but that won't work in Python 3.x.  See http://stackoverflow.com/questions/8028708/dynamically-set-local-variable-in-python, for example.
 
 ## Example syntax
