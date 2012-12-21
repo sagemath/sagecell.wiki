@@ -28,12 +28,12 @@ class InteractiveVariable(object):
         self.obj = obj
     def __getattr__(self, name):
         return interactive_variable(object_id=self.obj.object_id, name=name, value=getattr(self.obj, name))
-    
 from uuid import uuid4
 class F(object):
     x = 1
     y = 2
     _interactive_vars = set(['x','y'])
+    
     def __init__(self):
         self.right_panel.__dict__['vars'] = ('x','y')
         self.left_panel.__dict__['vars'] = ('x','y')
@@ -44,17 +44,25 @@ class F(object):
         super(F, self).__setattr__(name, value)
         if name in self._interactive_vars:
             print "Variable update: %s %s updated to %s"%(self.object_id, name, value)
-
+        
     def _update_right_panel(self):
-        print self.interactive.x, 'in right panel'
+        print 'in right panel'
     def _update_left_panel(self):
         print 'in left panel'
     def right_panel(self):
-        print 'in right wrapper'
+        output_id = uuid4()
+        # push default output id
+        iopub_message({'dependent_variables': self.right_panel.vars,
+                       'update_function': (self.object_id, '_update_right_panel')})
         self._update_right_panel()
+        # pop default output_id
     def left_panel(self):
-        print 'in left wrapper'
+        output_id = uuid4()
+        # push default output id
+        iopub_message({'dependent_variables': self.right_panel.vars,
+                       'update_function': (self.object_id, '_update_left_panel')})
         self._update_left_panel()
+        # pop default output_id
 ```
 
 * the class decorator:
