@@ -121,6 +121,23 @@ Okay, you can stop reading.  Below is basically a scratchpad for other ideas.
 
 Using something like https://gist.github.com/4326157 as the globals dictionary, it is possible to send notifications any time a global variable is assigned, accessed, or deleted.  When a variable is declared as `interactive`, add it to the list of watched variables.  Keep track of things that depend on the variable, and when a message comes through that it has been updated, then update the things depending on the variable.
 
+Example syntax:
+```python
+# registers namespace
+N = InteractiveNamespace(x=3)
+interactive("plot(c*x^2,(x,-3,3))", N)
+```
+where interactive is basically
+```python
+def interactive(code, ns):
+    #find symbols
+    st=symtable.symtable(code,'<string>', 'exec')
+    set(st.get_identifiers)
+    # set output region, send code string and identifier of the namespace
+    exec code in globals(), ns
+```
+
+
 ## Issues
 
 * We cannot tell if a mutable value is changed, only if a new value is assigned to a variable name.  For example, we can tell if `x=[1,2,3]` is done, but we can't tell when `x[2]=100` is done.  If we insisted that `x` was our own subclass of list (for example, if we cast `x` to that upon update), then we could be notified of changes in elements of `x`.
