@@ -104,21 +104,31 @@ class G(object):
 g=G()
 table([[g.controls],[g.output]])
 ```
-# Stop reading
-
-Okay, you can stop reading.  Below is basically a scratchpad for other ideas.
-
-## Principles of design
-
-* Updates should be done via a pull model rather than a push model.  In other words, an update is only done if the user/client requests it.
-  - the front end should know what variables each output area depends on
-  - the front end only needs to request updates for output regions that are in view
-  - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
-  - if a client goes down or something, no big deal---they just won't request updates
-
-
 # Global scope
 
+One problem with the class-based approach is that interactive parts aren't fine-grained enough.  Often we just have one particular thing or control that needs to be interactive.  Also, it would be quite a bit simpler if we could just have interactive global variables.
+
+Here's one way to do it:
+
+* Declare a namespace interactive (basically, a dict with messages on key updates)
+* Any code can be executed as a string, like:
+```python
+N = InteractiveNamespace(x=3)
+interactive("plot(c*x^2,(x,-3,3))", N)
+```
+Internally, this determines makes a proxy global namespace, where `N` overshadows any global variables (basically, we're creating our own scoping here).  The code is executed as `exec(code, ChainDict(N,globals()))`.  The only problem here is that `ChainDict(N,globals())` *must* be a dictionary (not just a `collections.MutableMapping`) in Python less than 3.3 (sometimes dictionary-specific methods are used to access the keys).  For example, this does not work if ChainDict is not a dictionary with all of the items in the dictionary:
+
+```python
+def fff():
+    print y
+```
+where `y` is in the global namespace.  So...ChainDict has to populate itself with values from globals().  But then it's not up to date with the globals(), so the `y` above is never updated.
+
+In Python 3.3, `exec(code, g)` lets `g` be an arbitrary python object, so the scheme works well.
+
+The alternative is to instrument the entire global dictionary, but that seems like a huge overkill.
+
+## Previous text
 Using something like https://gist.github.com/4326157 as the globals dictionary, it is possible to send notifications any time a global variable is assigned, accessed, or deleted.  When a variable is declared as `interactive`, add it to the list of watched variables.  Keep track of things that depend on the variable, and when a message comes through that it has been updated, then update the things depending on the variable.
 
 Example syntax:
@@ -136,6 +146,19 @@ def interactive(code, ns):
     # set output region, send code string and identifier of the namespace
     exec code in globals(), ns
 ```
+
+# Stop reading
+
+Okay, you can stop reading.  Below is basically a scratchpad for other ideas.
+
+## Principles of design
+
+* Updates should be done via a pull model rather than a push model.  In other words, an update is only done if the user/client requests it.
+  - the front end should know what variables each output area depends on
+  - the front end only needs to request updates for output regions that are in view
+  - somewhere on the server, there should be some sort of dictionary mapping output regions to functions
+  - if a client goes down or something, no big deal---they just won't request updates
+
 
 
 ## Issues
