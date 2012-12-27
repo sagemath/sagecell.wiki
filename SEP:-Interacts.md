@@ -104,6 +104,7 @@ class G(object):
 g=G()
 table([[g.controls],[g.output]])
 ```
+
 # Global scope
 
 One problem with the class-based approach is that interactive parts aren't fine-grained enough.  Often we just have one particular thing or control that needs to be interactive.  Also, it would be quite a bit simpler if we could just have interactive global variables.
