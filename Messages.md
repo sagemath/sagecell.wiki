@@ -135,29 +135,32 @@ If one or more files were created as a result of the code execution, the `new_fi
 
 # A full example
 
-This is a very rough example of version 2 protocol. Ira's description and full example above are likely much more complete and correct.
+This is a very rough example of version 2 protocol. Ira’s description and full example above are likely much more complete and correct.
 
-POST or GET request aleph.sagemath.org/kernel, with a custom HTTP header of
+POST request `http://aleph.sagemath.org/kernel`, with a custom HTTP header of
 
-Accept: application/json
+`Accept: application/json`
 
 That will return a JSON dictionary that looks like this:
 
+```json
 {"kernel_id": "ce20fada-f757-45e5-92fa-05e952dd9c87", "ws_url": "ws://aleph.sagemath.org/"}
+```
 
-Then open up websocket channels to the two URLs:
+Then open up WebSocket channels to the two URLs:
 
-shell channel: <ws_url>/kernel/<kernel_id>/shell
-iopub channel: <ws_url>/kernel/<kernel_id>/iopub
+Shell channel: <ws_url>/kernel/<kernel_id>/shell
 
-Then send an execute_request message on the shell channel, following the ipython format [1].
+IOPub channel: <ws_url>/kernel/<kernel_id>/iopub
 
-Then listen on the iopub channel for messages until you get a kernel status idle message, and also listen on the shell channel until you get an execute_reply message.
+Then send an execute_request message on the shell channel, following the [IPython format](http://ipython.org/ipython-doc/dev/development/messaging.html).
 
-You'll get a kernel dead message on the iopub channel when the cell times out.  If you don't have interacts, it will time out pretty much immediately.  If you do have interacts, then the timeout is something 30 or 60 seconds between execute_requests.
+Then listen on the IOPub channel for messages until you get a kernel status idle message, and also listen on the shell channel until you get an execute_reply message.
 
-I put up a short client illustrating this at https://github.com/sagemath/sagecell/blob/master/contrib/sagecell-client/sagecell-client.py (requires the python websocket-client package to be installed).
+You’ll get a kernel dead message on the IOPub channel when the cell times out.  If you don’t have interacts, it will time out pretty much immediately.  If you do have interacts, then the timeout is something 30 or 60 seconds between each `execute_request`.
 
-Also, we changed interact messages to be more standard IPython messages.  They are no longer "interact_prepare" messages, but instead come as "display_data" messages with a mime type of "application/sage-interact". 
+I put up a short client illustrating this at https://github.com/sagemath/sagecell/blob/master/contrib/sagecell-client/sagecell-client.py (requires the Python `websocket-client` package to be installed).
 
-Also, here is an example of the "/service" handler: http://jsfiddle.net/2rJ5t/1/
+Also, we changed interact messages to be more standard IPython messages.  They are no longer `interact_prepare` messages, but instead come as `display_data` messages with a MIME type of `application/sage-interact`. 
+
+Also, here is an example of the `/service` handler: http://jsfiddle.net/2rJ5t/1/
