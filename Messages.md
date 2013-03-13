@@ -137,9 +137,7 @@ If one or more files were created as a result of the code execution, the `new_fi
 
 This is a very rough example of version 2 protocol. Ira’s description and full example above are likely much more complete and correct.
 
-POST request `http://aleph.sagemath.org/kernel`, with a custom HTTP header of
-
-`Accept: application/json`
+POST request `http://aleph.sagemath.org/kernel`
 
 That will return a JSON dictionary that looks like this:
 
