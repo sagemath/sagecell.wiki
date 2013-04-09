@@ -118,7 +118,7 @@ This is a `display_data` message with a field named `text/html` in the `data` fi
 
 ### Display an image
 
-This is a `display_data` message with a field named `text/image-filename` in the `data` field. The value of this field is a string with a filename such as `sage0.png`. The image referenced by this message will be located at the URL `/kernel/[kernel ID]/[filename]`. The client should display the image in the appropriate location in the output.
+This is a `display_data` message with a field named `text/image-filename` in the `data` field. The value of this field is a string with a filename such as `sage0.png`. The image referenced by this message will be located at the URL `/kernel/[kernel ID]/files/[filename]`. The client should display the image in the appropriate location in the output.
 
 ### Display Jmol applet
 
