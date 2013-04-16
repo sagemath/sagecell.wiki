@@ -41,7 +41,7 @@ WebSockets and SockJS are used to provide a continuous two-way connection with t
 ```json
 {
     "kernel_id": "[kernel ID]",
-    "ws_url": "ws://aleph.sagemath.org/"
+    "ws_url": "ws://sagecell.sagemath.org/"
 }
 ```
 
@@ -137,12 +137,12 @@ If one or more files were created as a result of the code execution, the `new_fi
 
 This is a very rough example of version 2 protocol. Ira’s description and full example above are likely much more complete and correct.
 
-POST request `http://aleph.sagemath.org/kernel`
+POST request `http://sagecell.sagemath.org/kernel`
 
 That will return a JSON dictionary that looks like this:
 
 ```json
-{"kernel_id": "ce20fada-f757-45e5-92fa-05e952dd9c87", "ws_url": "ws://aleph.sagemath.org/"}
+{"kernel_id": "ce20fada-f757-45e5-92fa-05e952dd9c87", "ws_url": "ws://sagecell.sagemath.org/"}
 ```
 
 Then open up WebSocket channels to the two URLs:
