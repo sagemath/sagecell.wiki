@@ -1,6 +1,6 @@
 This is an example session that shows the some of the types of messages that may be sent between the client, the server, and the kernel.
 
-The user loads [`http://aleph.sagemath.org`](http://aleph.sagemath.org) and types the following computation into the browser:
+The user loads http://sagecell.sagemath.org and types the following computation into the browser:
 
 ```python
 @interact
@@ -8,16 +8,16 @@ def f(x=(1, 1000, 1)):
     print factor(x)
 ```
 
-The user then presses the “Evaluate” button. The client (the browser) sends an HTTP `POST` request to `http://aleph.sagemath.org/kernel`. The following JSON is returned:
+The user then presses the “Evaluate” button. The client (the browser) sends an HTTP `POST` request to `http://sagecell.sagemath.org/kernel`. The following JSON is returned:
 
 ```json
 {
     "kernel_id": "7b3a5b89-7125-4031-b33c-cefd01c8d808",
-    "ws_url": "ws://aleph.sagemath.org/"
+    "ws_url": "ws://sagecell.sagemath.org/"
 }
 ```
 
-The client establishes a WebSocket connection to the URLs `ws://aleph.sagemath.org/kernel/iopub` and `ws://aleph.sagemath.org/kernel/shell`. These WebSocket connections will act as the IPython IOPub and Shell sockets in the communication with the kernel. If WebSockets are not available, a SockJS connection will be created to the URL `http://aleph.sagemath.org/sockjs`, and all messages will be have the prefix `7b3a5b89-7125-4031-b33c-cefd01c8d808/iopub,` or `7b3a5b89-7125-4031-b33c-cefd01c8d808/shell,`.
+The client establishes a WebSocket connection to the URLs `ws://sagecell.sagemath.org/kernel/iopub` and `ws://sagecell.sagemath.org/kernel/shell`. These WebSocket connections will act as the IPython IOPub and Shell sockets in the communication with the kernel. If WebSockets are not available, a SockJS connection will be created to the URL `http://sagecell.sagemath.org/sockjs`, and all messages will be have the prefix `7b3a5b89-7125-4031-b33c-cefd01c8d808/iopub,` or `7b3a5b89-7125-4031-b33c-cefd01c8d808/shell,`.
 
 The client sends the following message to initiate the computation:
 
@@ -43,7 +43,7 @@ The client sends the following message to initiate the computation:
 }
 ```
 
-It also sends an HTTP `POST` request to `http://aleph.sagemath.org/permalink`. The request has a parameter called `message` whose value is
+It also sends an HTTP `POST` request to `http://sagecell.sagemath.org/permalink`. The request has a parameter called `message` whose value is
 
 ```json
 {
@@ -68,8 +68,8 @@ The response to this request is
 
 These values can be used to create the following URLs that serve as permanent links to the computation:
 
-* `http://aleph.sagemath.org/?q=9da718c3-df3d-4e6a-b20a-6a0b9a655ff5`
-* `http://aleph.sagemath.org/?z=eJxzyMwrSS1KTC7hSklNU0jTqLDVMNRRMDQwMACSmppWXApAUFAEVKWQBlSVX6RRoQkAjPkOxQ==`.
+* `http://sagecell.sagemath.org/?q=9da718c3-df3d-4e6a-b20a-6a0b9a655ff5`
+* `http://sagecell.sagemath.org/?z=eJxzyMwrSS1KTC7hSklNU0jTqLDVMNRRMDQwMACSmppWXApAUFAEVKWQBlSVX6RRoQkAjPkOxQ==`.
 
 The client now listens on the WebSocket connection for messages from the kernel. The client receives the following messages:
 
