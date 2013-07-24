@@ -268,8 +268,7 @@ This message is sent over the Shell channel. It indicates that the computation h
 ---
 
 The user has moved the slider to the value 517. The client sends this message over the shell channel:
-
-```json
+<pre>
 {
     "header": {
         "msg_id": "D90385D5E16445BFA25B18438219F03F",
@@ -289,7 +288,7 @@ The user has moved the slider to the value 517. The client sends this message ov
     },
     "parent_header": {}
 }
-```
+</pre>
 
 The client receives the following message indicating that the kernel is again busy.
 
@@ -316,7 +315,7 @@ The client receives the following message indicating that the kernel is again bu
 }
 ```
 
-```json
+<pre>
 {
     "parent_header": {
         "username": "username",
@@ -338,7 +337,7 @@ The client receives the following message indicating that the kernel is again bu
     },
     "metadata": {}
 }
-```
+</pre>
 
 The kernel echoes the code through the `pyin` stream. Again, this message is ignored.
 
