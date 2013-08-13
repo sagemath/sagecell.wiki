@@ -38,7 +38,7 @@ WebSockets and SockJS are used to provide a continuous two-way connection with t
 
 #### Response
 
-404 error if no terms of service required.  Otherwise the html of the terms of service
+404 error if no terms of service agreement is required.  Otherwise, the html-formatted terms of service agreement is returned.
 
 
 ### Start a kernel
