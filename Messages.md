@@ -32,16 +32,28 @@ WebSockets and SockJS are used to provide a continuous two-way connection with t
 
 ## HTTP
 
+### Terms of Service (GET)
+
+    GET /tos.html
+
+#### Response
+
+404 error if no terms of service required.  Otherwise the html of the terms of service
+
+
 ### Start a kernel
 
     POST /kernel
 
 #### Response
 
+The `accepted_tos` parameter is only required if the server requires a terms of service agreement.  Make sure the user accepted the terms of service before setting the parameter to `"true"`.
+
 ```json
 {
     "kernel_id": "[kernel ID]",
-    "ws_url": "ws://sagecell.sagemath.org/"
+    "ws_url": "ws://sagecell.sagemath.org/",
+    "accepted_tos": "true"
 }
 ```
 
