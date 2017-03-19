@@ -1,1 +1,0 @@
-Old wiki content has been moved to the doc directory of the main repository.
